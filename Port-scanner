@@ -1,0 +1,30 @@
+import socket
+import threading
+
+# Set up the target IP and port range
+target_ip = input("Enter the target IP: ")  # Example: 192.168.1.1
+start_port = int(input("Enter the starting port number: "))  # Example: 1
+end_port = int(input("Enter the ending port number: "))  # Example: 1024
+
+# Function to scan a specific port
+def scan_port(port):
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    socket.setdefaulttimeout(1)  # 1 second timeout to avoid hanging
+    result = sock.connect_ex((target_ip, port))  # Try to connect to the port
+    if result == 0:
+        print(f"Port {port} is OPEN")
+    sock.close()
+
+# Function to scan a range of ports using threading for speed
+def scan_ports():
+    threads = []
+    for port in range(start_port, end_port + 1):
+        thread = threading.Thread(target=scan_port, args=(port,))
+        threads.append(thread)
+        thread.start()
+
+    for thread in threads:
+        thread.join()  # Wait for all threads to finish
+
+# Start scanning
+scan_ports()
